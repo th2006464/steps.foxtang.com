@@ -95,36 +95,43 @@ function renderHistory() {
   }).join('');
 }
 
-// ====== 深色模式 ======
+// ====== 深色模式(默认跟随系统,手动切换后覆盖) ======
+function applyTheme(mode) {
+  if (mode === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+}
+
 function loadTheme() {
   const saved = localStorage.getItem(THEME_KEY);
-  if (saved === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    document.getElementById('themeToggle').textContent = '☀️';
+  if (saved === 'dark' || saved === 'light') {
+    applyTheme(saved);
+  } else {
+    // 未手动选择过时跟随系统,且系统变化时实时联动
+    applyTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+      if (!localStorage.getItem(THEME_KEY)) applyTheme(e.matches ? 'dark' : 'light');
+    });
   }
 }
 
 function setupThemeToggle() {
   document.getElementById('themeToggle').addEventListener('click', function() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    if (isDark) {
-      document.documentElement.removeAttribute('data-theme');
-      localStorage.setItem(THEME_KEY, 'light');
-      this.textContent = '🌙';
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem(THEME_KEY, 'dark');
-      this.textContent = '☀️';
-    }
+    const next = isDark ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem(THEME_KEY, next);
   });
 }
 
 // ====== 底部导航 ======
 function setupNav() {
-  document.querySelectorAll('.nav-item').forEach(btn => {
+  document.querySelectorAll('.tab-item').forEach(btn => {
     btn.addEventListener('click', function() {
       const tab = this.dataset.tab;
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       this.classList.add('active');
       document.getElementById('tab-' + tab).classList.add('active');
@@ -280,11 +287,9 @@ async function fetchJsonWithTimeout(url, options, timeoutMs = 90000) {
 // ====== 结果 ======
 function showResult(success, msg) {
   const banner = document.getElementById('resultBanner');
-  const icon = document.getElementById('resultIcon');
   const msgEl = document.getElementById('resultMsg');
   banner.classList.remove('error');
   if (!success) banner.classList.add('error');
-  icon.textContent = success ? '✓' : '✕';
   msgEl.textContent = msg;
   banner.classList.remove('hidden');
 
@@ -299,7 +304,7 @@ function hideResult() {
 function spawnConfetti() {
   const container = document.createElement('div');
   container.className = 'confetti-container';
-  const colors = ['#059669', '#ea580c', '#10b981', '#f59e0b', '#3b82f6', '#8b5cf6'];
+  const colors = ['#0a84ff', '#30d158', '#ff9f0a', '#ff453a', '#bf5af2', '#64d2ff'];
   for (let i = 0; i < 40; i++) {
     const piece = document.createElement('div');
     piece.className = 'confetti-piece';
