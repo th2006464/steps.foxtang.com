@@ -1,0 +1,13 @@
+{
+  "name": "steps-foxtang-com",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev --ip 127.0.0.1",
+    "check": "node --check functions/api/steps.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.1"
+  }
+}
